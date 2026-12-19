@@ -27,7 +27,4 @@ public class AssetOrchestrator extends BaseOrchestrator {
         return assetService.getAssetsByUserId(userId);
     }
 
-    public List<PerformanceResponse> getPerformanceData(Long userId) {
-        return null;
-    }
 }

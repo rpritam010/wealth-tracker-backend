@@ -53,7 +53,7 @@ public class Controller {
     @PostMapping("/getPerformanceDate")
     public List<PerformanceResponse> getPerformanceDate(@RequestParam Long userId) {
         return orchestratorFactory
-                .getAssetOrchestrator()
+                .getPerformanceOrchestrator()
                 .getPerformanceData(userId);
     }
 
