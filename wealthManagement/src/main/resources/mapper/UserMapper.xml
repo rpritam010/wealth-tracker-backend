@@ -37,7 +37,12 @@
     <!-- ── All users ───────────────────────────────────────────────── -->
     <select id="selectOne"
             resultType="com.wealthManagement.wealthManagement.pojo.responseBody.UserDetailMapper">
-        SELECT id, full_name AS fullName, email, mobile_number AS mobileNumber, pan
+        SELECT id AS userId,
+               full_name AS name,
+               email,
+               mobile_number AS mobileNumber,
+               created_at AS createdAt,
+               updated_at AS updatedAt
         FROM m_user
     </select>
 

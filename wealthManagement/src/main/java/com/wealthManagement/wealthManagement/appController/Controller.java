@@ -3,6 +3,7 @@ package com.wealthManagement.wealthManagement.appController;
 import com.wealthManagement.wealthManagement.orchestrator.factory.OrchestratorFactory;
 import com.wealthManagement.wealthManagement.pojo.requestBody.TransactionDataRequest;
 import com.wealthManagement.wealthManagement.pojo.responseBody.AssetDetailMapper;
+import com.wealthManagement.wealthManagement.pojo.responseBody.PerformanceResponse;
 import com.wealthManagement.wealthManagement.pojo.responseBody.UserDetailMapper;
 import org.springframework.web.bind.annotation.*;
 import tools.jackson.core.JsonParser;
@@ -48,6 +49,12 @@ public class Controller {
         return orchestratorFactory
                 .getTransactionOrchestrator()
                 .addTransaction(transaction);
+    }
+    @PostMapping("/getPerformanceDate")
+    public List<PerformanceResponse> getPerformanceDate(@RequestParam Long userId) {
+        return orchestratorFactory
+                .getAssetOrchestrator()
+                .getPerformanceData(userId);
     }
 
 }
