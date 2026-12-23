@@ -31,6 +31,7 @@ public class TransactionServiceImpl implements TransactionService {
     private final AssetPriceHistoryMapper assetPriceHistoryMapper;
     private final HoldingsSnapshotMapper  holdingsSnapshotMapper;
     private final PortfolioSnapshotMapper portfolioSnapshotMapper;
+    private final PerformanceMapper performanceMapper;
 
     private static final DateTimeFormatter DATE_FMT            = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final long              MUTUAL_FUND_TYPE_ID = 1L;
@@ -94,6 +95,8 @@ public class TransactionServiceImpl implements TransactionService {
                 log.info("Inserted transaction scheme={} portfolio={} asset={}",scheme,portfolio,asset);
 
                 insertHoldingsSnapshot(scheme, portfolio, asset);
+                // Invalidate cached performance metrics for this fund after new CAS import.
+                performanceMapper.deleteCachedPerformanceByAsset(user.getId(), asset.getId());
             }
         }
 

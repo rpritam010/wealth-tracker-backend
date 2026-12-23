@@ -1,7 +1,7 @@
 package com.wealthManagement.wealthManagement.orchestrator.factory;
 
-
 import com.wealthManagement.wealthManagement.orchestrator.asset.AssetOrchestrator;
+import com.wealthManagement.wealthManagement.orchestrator.benchmark.BenchmarkOrchestrator;
 import com.wealthManagement.wealthManagement.orchestrator.performance.PerformanceOrchestrator;
 import com.wealthManagement.wealthManagement.orchestrator.transaction.TransactionOrchestrator;
 import com.wealthManagement.wealthManagement.orchestrator.user.UserOrchestrator;
@@ -14,13 +14,18 @@ public class OrchestratorFactory {
     private final UserOrchestrator userOrchestrator;
     private final TransactionOrchestrator transactionOrchestrator;
     private final PerformanceOrchestrator performanceOrchestrator;
+    private final BenchmarkOrchestrator benchmarkOrchestrator;
 
-    public OrchestratorFactory(AssetOrchestrator assetOrchestrator, UserOrchestrator userOrchestrator,
-                               TransactionOrchestrator transactionOrchestrator, PerformanceOrchestrator performanceOrchestrator) {
+    public OrchestratorFactory(AssetOrchestrator assetOrchestrator,
+                               UserOrchestrator userOrchestrator,
+                               TransactionOrchestrator transactionOrchestrator,
+                               PerformanceOrchestrator performanceOrchestrator,
+                               BenchmarkOrchestrator benchmarkOrchestrator) {
         this.assetOrchestrator = assetOrchestrator;
         this.userOrchestrator = userOrchestrator;
         this.transactionOrchestrator = transactionOrchestrator;
         this.performanceOrchestrator = performanceOrchestrator;
+        this.benchmarkOrchestrator = benchmarkOrchestrator;
     }
 
     public AssetOrchestrator getAssetOrchestrator() {
@@ -37,5 +42,9 @@ public class OrchestratorFactory {
 
     public PerformanceOrchestrator getPerformanceOrchestrator() {
         return performanceOrchestrator;
+    }
+
+    public BenchmarkOrchestrator getBenchmarkOrchestrator() {
+        return benchmarkOrchestrator;
     }
 }

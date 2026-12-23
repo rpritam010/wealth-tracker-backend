@@ -52,20 +52,37 @@
                  )
     </insert>
 
-    <!-- ── Dedup check ─────────────────────────────────────────────── -->
+    <!-- ── Dedup check (null-safe equality prevents NULL duplicates) ── -->
     <select id="checkTransactionExists" resultType="java.lang.Integer">
         SELECT COUNT(*) FROM t_transaction
-        WHERE folio_number       = #{folioNumber}
+        WHERE folio_number &lt;=&gt; #{folioNumber}
           AND transaction_date   = #{transactionDate}
           AND transaction_type   = #{transactionType}
-          AND total_amount       = #{totalAmount}
-          AND quantity           = #{quantity}
+          AND total_amount &lt;=&gt; #{totalAmount}
+          AND quantity &lt;=&gt; #{quantity}
     </select>
 
     <!-- ── Select by folio ─────────────────────────────────────────── -->
     <select id="selectTransactionsByFolio" resultMap="TransactionDtoMap">
         SELECT * FROM t_transaction
         WHERE folio_number = #{folioNumber}
+        ORDER BY transaction_date
+    </select>
+
+    <select id="selectTransactionsByUserId" resultMap="TransactionDtoMap">
+        SELECT *
+        FROM t_transaction
+        WHERE user_id = #{userId}
+        ORDER BY transaction_date
+    </select>
+
+    <select id="selectBenchmarkTransactionsByUserId" resultMap="TransactionDtoMap">
+        SELECT user_id, transaction_date, transaction_type, notes, folio_number, asset_id
+        FROM t_transaction
+        WHERE user_id = #{userId}
+          AND (transaction_type IS NULL OR UPPER(transaction_type) != 'STAMP_DUTY_TAX')
+          AND notes IS NOT NULL
+          AND TRIM(notes) != ''
         ORDER BY transaction_date
     </select>
 

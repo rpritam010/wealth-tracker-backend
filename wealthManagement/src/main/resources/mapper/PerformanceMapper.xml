@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wealthManagement.wealthManagement.mybatis.mapper.PerformanceMapper">
+
+    <resultMap id="UserResponseMap" type="com.wealthManagement.wealthManagement.pojo.responseBody.User">
+        <id property="userId" column="id"/>
+        <result property="userName" column="full_name"/>
+        <result property="email" column="email"/>
+        <result property="mobileNumber" column="mobile_number"/>
+    </resultMap>
+
+    <resultMap id="AssetPerfMap" type="com.wealthManagement.wealthManagement.pojo.dto.AssetDto">
+        <id property="id" column="id"/>
+        <result property="assetName" column="asset_name"/>
+        <result property="assetCode" column="asset_code"/>
+        <result property="assetSubType" column="asset_subtype"/>
+        <result property="folioNumber" column="folio_number"/>
+        <result property="issuerName" column="issuer_name"/>
+        <result property="userId" column="user_id"/>
+    </resultMap>
+
+    <resultMap id="HoldingsSnapshotMap" type="com.wealthManagement.wealthManagement.pojo.dto.HoldingsSnapshotDto">
+        <id property="id" column="id"/>
+        <result property="portfolioId" column="portfolio_id"/>
+        <result property="assetId" column="asset_id"/>
+        <result property="snapshotDate" column="snapshot_date"/>
+        <result property="totalQuantity" column="total_quantity"/>
+        <result property="investedAmount" column="invested_amount"/>
+        <result property="currentPrice" column="current_price"/>
+        <result property="currentValue" column="current_value"/>
+        <result property="profitLoss" column="profit_loss"/>
+        <result property="xirr" column="xirr"/>
+        <result property="cagr" column="cagr"/>
+    </resultMap>
+
+    <resultMap id="BenchmarkHistoryPerfMap"
+               type="com.wealthManagement.wealthManagement.pojo.dto.BenchmarkHistoryFlatDto">
+        <result property="resultIndex" column="result_index"/>
+        <result property="metaSymbol" column="meta_symbol"/>
+        <result property="metaLongName" column="meta_long_name"/>
+        <result property="timestamp" column="quote_timestamp"/>
+        <result property="quoteClose" column="quote_close"/>
+        <result property="adjcloseAdjclose" column="adjclose_value"/>
+    </resultMap>
+
+    <resultMap id="FundPerformanceCacheMap"
+               type="com.wealthManagement.wealthManagement.pojo.dto.FundPerformanceCacheDto">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="assetId" column="asset_id"/>
+        <result property="periodType" column="period_type"/>
+        <result property="fromDate" column="from_date"/>
+        <result property="toDate" column="to_date"/>
+        <result property="dataAvailable" column="data_available"/>
+        <result property="startNav" column="start_nav"/>
+        <result property="endNav" column="end_nav"/>
+        <result property="units" column="units"/>
+        <result property="investedAmount" column="invested_amount"/>
+        <result property="fundValue" column="fund_value"/>
+        <result property="absoluteReturn" column="absolute_return"/>
+        <result property="absoluteReturnPercent" column="absolute_return_percent"/>
+        <result property="xirr" column="xirr"/>
+        <result property="cagr" column="cagr"/>
+        <result property="benchmarkComparisonsJson" column="benchmark_comparisons_json"/>
+        <result property="calculatedAt" column="calculated_at"/>
+    </resultMap>
+
+    <!-- Omits raw PAN from performance responses -->
+    <select id="selectUserById" resultMap="UserResponseMap">
+        SELECT id, full_name, email, mobile_number
+        FROM m_user
+        WHERE id = #{userId} LIMIT 1
+    </select>
+
+    <select id="selectAssetsByUserId" resultMap="AssetPerfMap">
+        SELECT id, asset_name, asset_code, asset_subtype, folio_number, issuer_name, user_id
+        FROM m_asset
+        WHERE user_id = #{userId}
+        ORDER BY asset_name
+    </select>
+
+    <select id="selectLatestHoldingsByUserId" resultMap="HoldingsSnapshotMap">
+        SELECT hs.*
+        FROM h_holdings_snapshot hs
+                 JOIN m_portfolio p ON hs.portfolio_id = p.id
+                 JOIN (SELECT hs2.portfolio_id, hs2.asset_id, MAX(hs2.snapshot_date) AS max_date
+                       FROM h_holdings_snapshot hs2
+                                JOIN m_portfolio p2 ON hs2.portfolio_id = p2.id
+                       WHERE p2.user_id = #{userId}
+                       GROUP BY hs2.portfolio_id, hs2.asset_id) latest
+                      ON hs.portfolio_id = latest.portfolio_id
+                          AND hs.asset_id = latest.asset_id
+                          AND hs.snapshot_date = latest.max_date
+        WHERE p.user_id = #{userId}
+    </select>
+
+    <select id="selectAllBenchmarkHistory" resultMap="BenchmarkHistoryPerfMap">
+        SELECT `result_index`      AS result_index,
+               `meta.symbol`       AS meta_symbol,
+               `meta.longName`     AS meta_long_name,
+               `timestamp`         AS quote_timestamp,
+               `quote.close`       AS quote_close,
+               `adjclose.adjclose` AS adjclose_value
+        FROM t_benchmark_history
+        WHERE `timestamp` IS NOT NULL
+        ORDER BY `result_index`, `timestamp`
+    </select>
+
+    <select id="selectCachedPerformancesByUserId" resultMap="FundPerformanceCacheMap">
+        SELECT *
+        FROM h_fund_performance
+        WHERE user_id = #{userId}
+    </select>
+
+    <insert id="upsertCachedPerformance"
+            parameterType="com.wealthManagement.wealthManagement.pojo.dto.FundPerformanceCacheDto"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO h_fund_performance (user_id, asset_id, period_type, from_date, to_date,
+                                        data_available, start_nav, end_nav, units,
+                                        invested_amount, fund_value, absolute_return, absolute_return_percent,
+                                        xirr, cagr, benchmark_comparisons_json)
+        VALUES (#{userId}, #{assetId}, #{periodType}, #{fromDate}, #{toDate},
+                #{dataAvailable}, #{startNav}, #{endNav}, #{units},
+                #{investedAmount}, #{fundValue}, #{absoluteReturn}, #{absoluteReturnPercent},
+                #{xirr}, #{cagr}, #{benchmarkComparisonsJson}) ON DUPLICATE KEY
+        UPDATE
+            data_available =
+        VALUES (data_available), start_nav =
+        VALUES (start_nav), end_nav =
+        VALUES (end_nav), units =
+        VALUES (units), invested_amount =
+        VALUES (invested_amount), fund_value =
+        VALUES (fund_value), absolute_return =
+        VALUES (absolute_return), absolute_return_percent =
+        VALUES (absolute_return_percent), xirr =
+        VALUES (xirr), cagr =
+        VALUES (cagr), benchmark_comparisons_json =
+        VALUES (benchmark_comparisons_json), calculated_at = CURRENT_TIMESTAMP
+    </insert>
+
+    <delete id="deleteCachedPerformanceByAsset">
+        DELETE
+        FROM h_fund_performance
+        WHERE user_id = #{userId}
+          AND asset_id = #{assetId}
+    </delete>
+
+</mapper>

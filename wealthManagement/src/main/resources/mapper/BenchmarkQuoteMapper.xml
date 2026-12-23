@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wealthManagement.wealthManagement.mybatis.mapper.BenchmarkQuoteMapper">
+
+    <insert id="insertBenchmarkHistory"
+            parameterType="com.wealthManagement.wealthManagement.pojo.dto.BenchmarkHistoryFlatDto">
+        INSERT INTO t_benchmark_history (result_index,
+                                         `meta.currency`, `meta.symbol`, `meta.exchangeName`, `meta.isCMEFuture`,
+                                         `meta.fullExchangeName`,
+                                         `meta.instrumentType`, `meta.firstTradeDate`, `meta.regularMarketTime`,
+                                         `meta.hasPrePostMarketData`,
+                                         `meta.gmtoffset`, `meta.timezone`, `meta.exchangeTimezoneName`,
+                                         `meta.regularMarketPrice`,
+                                         `meta.regularMarketChangePercent`, `meta.fulldayPrice`, `meta.fulldayChange`,
+                                         `meta.fulldayChangePercent`,
+                                         `meta.fiftyTwoWeekHigh`, `meta.fiftyTwoWeekLow`, `meta.regularMarketDayHigh`,
+                                         `meta.regularMarketDayLow`,
+                                         `meta.regularMarketVolume`, `meta.longName`, `meta.shortName`,
+                                         `meta.chartPreviousClose`, `meta.priceHint`,
+                                         `pre.timezone`, `pre.start`, `pre.end`, `pre.gmtoffset`,
+                                         `regular.timezone`, `regular.start`, `regular.end`, `regular.gmtoffset`,
+                                         `post.timezone`, `post.start`, `post.end`, `post.gmtoffset`,
+                                         `meta.dataGranularity`, `meta.range`, `meta.validRanges`,
+                                         `timestamp`,
+                                         `quote.volume`, `quote.open`, `quote.high`, `quote.low`, `quote.close`,
+                                         `adjclose.adjclose`,
+                                         `chart.error`)
+        VALUES (#{resultIndex},
+                #{metaCurrency}, #{metaSymbol}, #{metaExchangeName}, #{metaIsCMEFuture}, #{metaFullExchangeName},
+                #{metaInstrumentType}, #{metaFirstTradeDate}, #{metaRegularMarketTime}, #{metaHasPrePostMarketData},
+                #{metaGmtoffset}, #{metaTimezone}, #{metaExchangeTimezoneName}, #{metaRegularMarketPrice},
+                #{metaRegularMarketChangePercent}, #{metaFulldayPrice}, #{metaFulldayChange},
+                #{metaFulldayChangePercent},
+                #{metaFiftyTwoWeekHigh}, #{metaFiftyTwoWeekLow}, #{metaRegularMarketDayHigh},
+                #{metaRegularMarketDayLow},
+                #{metaRegularMarketVolume}, #{metaLongName}, #{metaShortName}, #{metaChartPreviousClose},
+                #{metaPriceHint},
+                #{preTimezone}, #{preStart}, #{preEnd}, #{preGmtoffset},
+                #{regularTimezone}, #{regularStart}, #{regularEnd}, #{regularGmtoffset},
+                #{postTimezone}, #{postStart}, #{postEnd}, #{postGmtoffset},
+                #{metaDataGranularity}, #{metaRange}, #{metaValidRanges},
+                #{timestamp},
+                #{quoteVolume}, #{quoteOpen}, #{quoteHigh}, #{quoteLow}, #{quoteClose},
+                #{adjcloseAdjclose},
+                #{chartError}) ON DUPLICATE KEY
+        UPDATE
+            `meta.regularMarketPrice` =
+        VALUES (`meta.regularMarketPrice`), `quote.volume` =
+        VALUES (`quote.volume`), `quote.open` =
+        VALUES (`quote.open`), `quote.high` =
+        VALUES (`quote.high`), `quote.low` =
+        VALUES (`quote.low`), `quote.close` =
+        VALUES (`quote.close`), `adjclose.adjclose` =
+        VALUES (`adjclose.adjclose`), `chart.error` =
+        VALUES (`chart.error`)
+    </insert>
+
+</mapper>

@@ -1,17 +1,15 @@
 package com.wealthManagement.wealthManagement.appController;
 
+import com.wealthManagement.wealthManagement.enums.PerformancePeriod;
 import com.wealthManagement.wealthManagement.orchestrator.factory.OrchestratorFactory;
 import com.wealthManagement.wealthManagement.pojo.requestBody.TransactionDataRequest;
 import com.wealthManagement.wealthManagement.pojo.responseBody.AssetDetailMapper;
+import com.wealthManagement.wealthManagement.pojo.responseBody.BenchmarkResponse;
 import com.wealthManagement.wealthManagement.pojo.responseBody.PerformanceResponse;
 import com.wealthManagement.wealthManagement.pojo.responseBody.UserDetailMapper;
 import org.springframework.web.bind.annotation.*;
-import tools.jackson.core.JsonParser;
-import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
-
-import static reactor.netty.http.HttpConnectionLiveness.log;
 
 @RestController
 @RequestMapping("/api")
@@ -50,11 +48,24 @@ public class Controller {
                 .getTransactionOrchestrator()
                 .addTransaction(transaction);
     }
+
+    @PostMapping("/benchmark")
+    public BenchmarkResponse getBenchmark(@RequestParam Long userId) {
+        return orchestratorFactory
+                .getBenchmarkOrchestrator()
+                .getBenchmarkData(userId);
+    }
     @PostMapping("/getPerformanceDate")
-    public List<PerformanceResponse> getPerformanceDate(@RequestParam Long userId) {
+    public List<PerformanceResponse> getPerformanceDate(
+            @RequestParam Long userId,
+            @RequestParam(required = false) PerformancePeriod period,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false, defaultValue = "false") boolean forceRefresh
+    ) {
         return orchestratorFactory
                 .getPerformanceOrchestrator()
-                .getPerformanceData(userId);
+                .getPerformanceData(userId, period, startDate, endDate, forceRefresh);
     }
 
 }

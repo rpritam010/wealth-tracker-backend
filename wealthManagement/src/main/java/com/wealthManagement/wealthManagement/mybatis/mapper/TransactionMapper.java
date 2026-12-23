@@ -23,4 +23,8 @@ public interface TransactionMapper {
             @Param("folioNumber") String folioNumber
     );
 
+    List<TransactionDto> selectTransactionsByUserId(@Param("userId") Long userId);
+
+    List<TransactionDto> selectBenchmarkTransactionsByUserId(@Param("userId") Long userId);
+
 }
