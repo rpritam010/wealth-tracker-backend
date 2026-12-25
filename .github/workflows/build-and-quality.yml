@@ -15,7 +15,7 @@ jobs:
       uses: actions/checkout@v4
     
     - name: Set up JDK 17
-      uses: actions/setup-java@v3
+      uses: actions/setup-java@v4
       with:
         java-version: '17'
         distribution: 'temurin'
@@ -26,10 +26,10 @@ jobs:
         cd wealthManagement
         mvn clean package -DskipTests
     
-    - name: Run Tests (Skip DB Tests)
+    - name: Run Tests
       run: |
         cd wealthManagement
-        mvn test -DskipTests
+        mvn test -Dtest=FinancialMetricsCalculatorTest,PerformanceServiceImplTest,BenchmarkApiIntegrationTest
     
     - name: Run Code Analysis - Checkstyle
       run: |
