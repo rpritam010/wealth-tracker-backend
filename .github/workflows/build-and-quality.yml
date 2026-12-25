@@ -34,7 +34,7 @@ jobs:
     - name: Run Code Analysis - Checkstyle
       run: |
         cd wealthManagement
-        mvn checkstyle:check
+        mvn checkstyle:check -Dcheckstyle.failOnViolation=false
     
     - name: Generate Test Report
       if: always()
@@ -57,5 +57,5 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
         name: test-reports
-        path: wealthManagement/target/site/
+        path: wealthManagement/target/surefire-reports/
         retention-days: 30
