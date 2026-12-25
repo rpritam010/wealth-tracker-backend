@@ -17,7 +17,7 @@ public class AssetServiceImpl implements AssetService {
     }
 
     @Override
-    public List<AssetDetailMapper> getAssetsByUserId(Long userId) {
+    public final List<AssetDetailMapper> getAssetsByUserId(Long userId) {
         return assetMapper.selectAssetsByUserId(userId);
     }
 }

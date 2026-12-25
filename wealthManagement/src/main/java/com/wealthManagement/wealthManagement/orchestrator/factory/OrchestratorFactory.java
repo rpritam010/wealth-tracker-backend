@@ -8,7 +8,7 @@ import com.wealthManagement.wealthManagement.orchestrator.user.UserOrchestrator;
 import org.springframework.stereotype.Component;
 
 @Component
-public class OrchestratorFactory {
+public final class OrchestratorFactory {
 
     private final AssetOrchestrator assetOrchestrator;
     private final UserOrchestrator userOrchestrator;

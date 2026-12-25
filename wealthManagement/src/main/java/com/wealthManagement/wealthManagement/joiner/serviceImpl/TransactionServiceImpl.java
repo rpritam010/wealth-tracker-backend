@@ -37,7 +37,7 @@ public class TransactionServiceImpl implements TransactionService {
     private static final long              MUTUAL_FUND_TYPE_ID = 1L;
 
     @Override
-    public List<TransactionDataRequest> addTransactions(List<TransactionDataRequest> requests) {
+    public final List<TransactionDataRequest> addTransactions(List<TransactionDataRequest> requests) {
         if (CollectionUtils.isEmpty(requests)) {
             log.warn("Empty transaction request list received");
             return List.of();

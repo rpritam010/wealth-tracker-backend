@@ -17,7 +17,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public List<UserDetailMapper> getAllUsers() {
+    public final List<UserDetailMapper> getAllUsers() {
         return userMapper.selectOne();
     }
 }

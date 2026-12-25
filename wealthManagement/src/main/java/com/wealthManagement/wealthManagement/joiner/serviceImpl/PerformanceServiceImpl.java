@@ -113,12 +113,12 @@ public class PerformanceServiceImpl implements PerformanceService {
     }
 
     @Override
-    public List<PerformanceResponse> getPerformanceByUserId(Long userId) {
+    public final List<PerformanceResponse> getPerformanceByUserId(Long userId) {
         return getPerformance(userId, null, null, null, false);
     }
 
     @Override
-    public List<PerformanceResponse> getPerformance(
+    public final List<PerformanceResponse> getPerformance(
             Long userId,
             PerformancePeriod requestedPeriod,
             String startDateParam,

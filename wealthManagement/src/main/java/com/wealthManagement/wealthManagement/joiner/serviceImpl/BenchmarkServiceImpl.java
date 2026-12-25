@@ -141,7 +141,7 @@ public class BenchmarkServiceImpl implements BenchmarkService {
     }
 
     @Override
-    public BenchmarkResponse getBenchmarkData(Long userId) {
+    public final BenchmarkResponse getBenchmarkData(Long userId) {
         BenchmarkResponse response = new BenchmarkResponse();
         response.setUserId(userId);
         response.setBenchmarks(List.of());
@@ -288,7 +288,7 @@ public class BenchmarkServiceImpl implements BenchmarkService {
         return parseChartResponse(body, benchmark.getResultIndex());
     }
 
-    List<BenchmarkHistoryFlatDto> parseChartResponse(String json, int resultIndex) {
+    final List<BenchmarkHistoryFlatDto> parseChartResponse(String json, int resultIndex) {
         JsonNode root = objectMapper.readTree(json);
         JsonNode chart = root.path(wealthManagementConstants.FIELD_CHART);
         JsonNode errorNode = chart.get(wealthManagementConstants.FIELD_ERROR);
